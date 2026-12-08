@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+
+# Datasets
+data/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Environment variables
+.env
+
+# macOS
+.DS_Store
