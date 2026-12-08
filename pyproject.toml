@@ -1,6 +1,12 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "minillm"
 version = "0.1.0"
+description = "Building a Large Language Model from scratch to production with PyTorch."
+readme = "README.md"
 requires-python = ">=3.11"
 
 dependencies = [
@@ -31,6 +37,4 @@ line-length = 100
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+

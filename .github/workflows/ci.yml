@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: ["main"]
 permissions:
-    contents: read
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -21,7 +21,7 @@ jobs:
 
       - name: Lint                        # Catch bugs and style issues
         run: uv run --locked ruff check .
-      - name : Format check              # Fail if any file is not formatted
-        run : uv run ruff format --check 
+      - name: Format check              # Fail if any file is not formatted
+        run: uv run --locked ruff format --check .
       - name: Run tests                  # Run the test suite
         run: uv run --locked pytest -v
