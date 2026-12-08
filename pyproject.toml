@@ -10,8 +10,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pre-commit>=4.7.0",
     "pytest",
-    "ruff"
+    "ruff",
 ]
 
 [tool.uv.sources]
