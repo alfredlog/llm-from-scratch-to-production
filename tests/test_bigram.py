@@ -7,6 +7,18 @@ from minillm.bigram import BigramModel
 from minillm.tokenizer import CharTokenizer
 
 
+@pytest.fixture
+def fitted_model():
+    text = "habari yako"
+    tokenizer = CharTokenizer(text)
+    ids = torch.tensor(tokenizer.encode(text))
+
+    model = BigramModel(tokenizer.vocab_size)
+    model.fit(ids)
+
+    return tokenizer, ids, model
+
+
 def test_tokenizer_round_trip():
     text = "habari yako"
     tokenizer = CharTokenizer(text)
@@ -15,12 +27,9 @@ def test_tokenizer_round_trip():
     assert tokenizer.decode(tokenizer.encode(text)) == text
 
 
-def test_probability_normalization():
-    text = "habari yako"
-    tokenizer = CharTokenizer(text)
-    ids = torch.tensor(tokenizer.encode(text))
+def test_probability_normalization(fitted_model):
+    tokenizer, ids, model = fitted_model
 
-    model = BigramModel(tokenizer.vocab_size)
     model.fit(ids)
 
     # Each row must represent a valid probability distribution.
@@ -44,12 +53,9 @@ def test_uniform_nll():
     assert model.nll(ids) == pytest.approx(math.log(vocab_size))
 
 
-def test_sample_valid_ids():
-    text = "habari yako"
-    tokenizer = CharTokenizer(text)
-    ids = torch.tensor(tokenizer.encode(text))
+def test_sample_valid_ids(fitted_model):
+    tokenizer, ids, model = fitted_model
 
-    model = BigramModel(tokenizer.vocab_size)
     model.fit(ids)
 
     generated_ids = model.sample(ids[0].item(), 100, torch.Generator().manual_seed(42))
@@ -62,12 +68,9 @@ def test_sample_valid_ids():
     assert all(0 <= i < tokenizer.vocab_size for i in generated_ids)
 
 
-def test_sample_reproducibility():
-    text = "habari yako"
-    tokenizer = CharTokenizer(text)
-    ids = torch.tensor(tokenizer.encode(text))
+def test_sample_reproducibility(fitted_model):
+    tokenizer, ids, model = fitted_model
 
-    model = BigramModel(tokenizer.vocab_size)
     model.fit(ids)
 
     # Use independent generators with the same seed
@@ -80,3 +83,19 @@ def test_sample_reproducibility():
 
     assert sample_1 == sample_2
     assert tokenizer.decode(sample_1) == tokenizer.decode(sample_2)
+
+
+def test_nll_before_fit():
+    model = BigramModel(vocab_size=3)
+    ids = torch.tensor([0, 1, 2])
+
+    with pytest.raises(RuntimeError):
+        model.nll(ids)
+
+
+def test_sample_before_fit():
+    model = BigramModel(vocab_size=3)
+    generator = torch.Generator().manual_seed(42)
+
+    with pytest.raises(RuntimeError):
+        model.sample(0, 10, generator)
