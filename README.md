@@ -7,12 +7,13 @@
 
 Building a language model **from scratch in PyTorch** — from a simple bigram model to a full GPT-style transformer — for the **four national languages of the Democratic Republic of the Congo**: **Kiswahili, Lingala, Kikongo and Tshiluba**.
 
-The second part of the project adapts open-source LLMs to real business use cases (Congolese and German companies) with **LoRA fine-tuning, RAG and production deployment**, and compares them against the model built from scratch.
+The second part applies the same techniques to a concrete use case: an **offline medical assistant for healthcare workers in the DR Congo** (starting with Bukavu), built by adapting open-source LLMs with **RAG, LoRA fine-tuning, careful evaluation and production deployment**.
 
 ## Why this project?
 
 - **Understand LLMs from the inside.** Every component (tokenizer, attention, transformer blocks, training loop) is implemented by hand before using any high-level library.
 - **Low-resource languages.** Lingala, Kikongo and Tshiluba are spoken by tens of millions of people but have very little digital text and almost no language technology. This project explores how far a small model can go with limited data, and whether closely related Bantu languages help each other (cross-lingual transfer).
+- **Healthcare where connectivity is limited.** Clinicians in the DR Congo mostly work in French while many patients speak Kiswahili or Lingala, and internet access is not always reliable. A small, offline-capable assistant grounded in national and WHO guidelines could help — if it is evaluated carefully and used under clinical supervision.
 - **From research to production.** The project ends with a deployed, tested and benchmarked model — not just a notebook.
 
 ## Roadmap
@@ -22,22 +23,38 @@ The second part of the project adapts open-source LLMs to real business use case
 | Step | Topic | Status |
 |------|-------|--------|
 | A0 | Professional repo setup: `uv`, `ruff`, `pytest`, pre-commit, GitHub Actions CI | ✅ |
-| A1 | Character-level bigram model, negative log-likelihood loss | 🚧 |
-| A2 | Gradient descent and a neural bigram model | ⏳ |
+| A1 | Character-level bigram model, negative log-likelihood loss and perplexity | ✅ |
+| A2 | Gradient descent and a neural bigram model | 🚧 |
 | A3 | Embeddings and a multilayer perceptron (MLP) | ⏳ |
 | A4 | Self-attention | ⏳ |
 | A5 | Mini-GPT: a complete decoder-only transformer, trained on all four languages | ⏳ |
 | A6 | Multilingual BPE tokenizer | ⏳ |
 
-### Part B — Adapting LLMs for business use
+### Part B — Offline medical assistant for the DR Congo
 
 | Step | Topic | Status |
 |------|-------|--------|
-| B1 | Loading and inspecting an open-source LLM (Hugging Face) | ⏳ |
-| B2 | LoRA fine-tuning on a business domain (Congolese languages and/or German) | ⏳ |
-| B3 | Evaluation (FLORES-200 for the Congolese languages), results stored in PostgreSQL | ⏳ |
-| B4 | Benchmark: model from scratch vs. LoRA vs. RAG (quality, cost, latency, size) | ⏳ |
-| B5 | Serving with FastAPI, quantization, Docker and continuous deployment | ⏳ |
+| B1 | Running and inspecting an open-source LLM locally, and mapping its architecture to Part A | ⏳ |
+| B2 | Building a dataset from Congolese and WHO clinical guidelines (malaria, cholera, malnutrition, mpox…) in French and Kiswahili | ⏳ |
+| B3 | Evaluation with a clinician-validated test set and safety checks (knowing when to say "I don't know" and refer), results stored in PostgreSQL | ⏳ |
+| B4 | Benchmark: RAG vs. LoRA fine-tuning vs. both (quality, latency, memory) | ⏳ |
+| B5 | Offline serving with FastAPI, quantization, Docker and continuous deployment | ⏳ |
+
+> **Disclaimer:** this is a learning and research project. It is not a medical device and must not be used for diagnosis or treatment without clinical validation, supervision and the required regulatory approval.
+
+## Results
+
+### A1 — Character-level bigram model (Kiswahili Wikipedia)
+
+| Metric | Value |
+|--------|-------|
+| Vocabulary size (V) | 50 |
+| Uniform baseline loss, log(V) | 3.91 |
+| Train loss (NLL) | 2.398 |
+| Validation loss (NLL) | 2.400 |
+| Validation perplexity | 11.0 (vs. 50 for random guessing) |
+
+Train and validation losses are almost identical: with only V² parameters, a bigram model cannot overfit millions of characters. Its limit is context — it only sees one previous character, so it produces Kiswahili-looking syllables but no real words. Note: losses are only comparable between models that share the same tokenizer and validation set.
 
 ## Project structure
 
@@ -82,7 +99,7 @@ uv run pytest
 
 | Dataset | Languages | License | Used in |
 |---------|-----------|---------|---------|
-| [Wikipedia (wikimedia/wikipedia)](https://huggingface.co/datasets/wikimedia/wikipedia) | Kiswahili, Lingala, Kikongo | CC BY-SA 4.0 | A1– |
+| [Wikipedia (wikimedia/wikipedia)](https://huggingface.co/datasets/wikimedia/wikipedia), dump `20231101` | Kiswahili (A1–A4), Lingala, Kikongo (A5–) | CC BY-SA 4.0 | A1– |
 | [FLORES-200](https://huggingface.co/datasets/facebook/flores) | All four languages | CC BY-SA 4.0 | B3 (evaluation) |
 
 Datasets are downloaded by scripts in `scripts/` and are never committed to the repository.
