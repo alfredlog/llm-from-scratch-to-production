@@ -2,12 +2,13 @@ import torch
 
 
 class BigramModel:
-    def __init__(self, vocab_size: int):
-        """A statistical bigram language model with Laplace smoothing.
+    """A statistical bigram language model with Laplace smoothing.
 
-        The model estimates the probability of the next token
-        based solely on the current token.
-        """
+    The model estimates the probability of the next token
+    based solely on the current token.
+    """
+
+    def __init__(self, vocab_size: int):
         if vocab_size <= 0:
             raise ValueError("Vocabulary size must be greater than zero.")
         self.vocab_size = vocab_size
@@ -78,7 +79,7 @@ class BigramModel:
     def nll(self, ids: torch.Tensor) -> float:
         """Compute the mean negative log-likelihood of token transitions."""
         if not self.is_fitted:
-            raise RuntimeError("You have to do fit first")
+            raise RuntimeError("Call fit() before nll()")
 
         self._validate_ids(ids)
 
@@ -101,9 +102,9 @@ class BigramModel:
         """
 
         if not self.is_fitted:
-            raise RuntimeError("You have to do fit first")
+            raise RuntimeError("Call fit() before nll()")
         if length <= 0:
-            raise ValueError("the length must be bigger than 0")
+            raise ValueError("length must be positive")
         if start_id >= self.vocab_size or start_id < 0:
             raise ValueError(
                 f"the start_id must be in the interval between 0 and vocab_size: {self.vocab_size}"
